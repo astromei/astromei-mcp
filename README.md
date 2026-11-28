@@ -1,5 +1,7 @@
 # Astromei MCP · 九星気学、宿曜占星術、四柱推命
 
+[![Astromei MCP on Glama](https://glama.ai/mcp/servers/astromei/astromei-mcp/badges/score.svg)](https://glama.ai/mcp/servers/astromei/astromei-mcp)
+
 Astromei の計算ツールを Claude Desktop、Cursor などの MCP クライアントから利用できます。九星気学・宿曜占星術・インド占星術・四柱推命・梅花易数・ルノルマンカードの 6 分野、計 14 ツールを収録しています。
 
 The Astromei MCP server exposes 14 tools across six traditions. It runs locally over stdio and connects to the same Astromei API used by the website. No Astromei account or API key is required. Node.js 22 or later is required.

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.astromei/astromei-mcp",
+  "title": "Astromei MCP",
+  "description": "14 tools for Nine Star Ki, Sukuyo, Vedic astrology, Four Pillars, Meihua and Lenormand.",
+  "websiteUrl": "https://astromei.com/ja/kyusei",
+  "repository": {
+    "url": "https://github.com/astromei/astromei-mcp",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@astromei/mcp",
+      "version": "0.1.0",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

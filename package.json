@@ -6,23 +6,41 @@
   "bin": {
     "astromei-tools-mcp": "./src/stdio.js"
   },
-  "files": ["src", "README.md", "LICENSE"],
+  "files": [
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "test": "node --test test/stdio.test.js",
     "test:live": "node --test test/live.js",
     "prepublishOnly": "npm test"
   },
-  "engines": { "node": ">=22" },
+  "engines": {
+    "node": ">=22"
+  },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.29.0",
     "zod": "^4.6.7"
   },
-  "keywords": ["astromei", "mcp", "nine-star-ki", "sukuyo", "vedic-astrology", "four-pillars", "meihua", "lenormand"],
+  "keywords": [
+    "astromei",
+    "mcp",
+    "nine-star-ki",
+    "sukuyo",
+    "vedic-astrology",
+    "four-pillars",
+    "meihua",
+    "lenormand"
+  ],
   "homepage": "https://astromei.com/ja",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/astromei/astromei-mcp.git"
   },
-  "publishConfig": { "access": "public" },
-  "license": "MIT"
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT",
+  "mcpName": "io.github.astromei/astromei-mcp"
 }
