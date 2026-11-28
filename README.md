@@ -8,7 +8,7 @@ The Astromei MCP server exposes 14 tools across six traditions. It runs locally 
 
 ## 接続 / Setup
 
-Use the release archive with `npx`. The client starts the MCP server over stdio.
+Install the [public npm package](https://www.npmjs.com/package/@astromei/mcp) with `npx`. The client starts the MCP server over stdio.
 
 ```json
 {
@@ -17,7 +17,7 @@ Use the release archive with `npx`. The client starts the MCP server over stdio.
       "command": "npx",
       "args": [
         "-y",
-        "https://github.com/astromei/astromei-mcp/releases/download/v0.1.0/astromei-mcp-0.1.0.tgz"
+        "@astromei/mcp@0.1.1"
       ]
     }
   }

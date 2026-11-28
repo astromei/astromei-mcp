@@ -73,7 +73,7 @@ async function castMeihua(request, method, numbers, timezone) {
 }
 
 export function createServer(enabled = groups, request = requestAstromei) {
-  const server = new McpServer({ name: 'astromei-tools', version: '0.1.0' }, {
+  const server = new McpServer({ name: 'astromei-tools', version: '0.1.1' }, {
     instructions: 'Tools use the public Astromei API and send supplied dates, birth details and other arguments to api.astromei.com when needed. Confirm the user is comfortable sharing birth details before calling a tool. Interpret results within their named tradition.',
   });
 
