@@ -24,6 +24,8 @@ Install the [public npm package](https://www.npmjs.com/package/@astromei/mcp) wi
 }
 ```
 
+If npm has not made the tarball available yet, replace the package argument with the [verified GitHub release archive](https://github.com/astromei/astromei-mcp/releases/download/v0.1.0/astromei-mcp-0.1.0.tgz).
+
 すべてのツールが既定で有効です。分野を絞る場合は、`args` の末尾に `"--tools", "kyusei", "--tools", "sukuyo"` のように追加します。出力言語の既定は日本語です。各ツールの `locale` に `ja`、`en`、`zh-CN`、`zh-TW`、`ko` を指定できます。返却される `source` は Astromei の日本語ツールページです。
 
 Use `--tools` more than once to select multiple groups. Each response includes a link to the Japanese Astromei tool page.
