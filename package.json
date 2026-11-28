@@ -4,7 +4,7 @@
   "description": "Astromei MCP tools for Nine Star Ki, Sukuyo, Vedic astrology, Four Pillars, Meihua I Ching and Lenormand.",
   "type": "module",
   "bin": {
-    "astromei-tools-mcp": "./src/stdio.js"
+    "astromei-tools-mcp": "src/stdio.js"
   },
   "files": [
     "src",
