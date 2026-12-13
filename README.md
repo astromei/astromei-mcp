@@ -1,10 +1,10 @@
-# Astromei MCP · 九星気学、宿曜占星術、四柱推命
+# Astromei MCP · 算命学、九星気学、宿曜占星術、四柱推命
 
 [![Astromei MCP on Glama](https://glama.ai/mcp/servers/astromei/astromei-mcp/badges/score.svg)](https://glama.ai/mcp/servers/astromei/astromei-mcp)
 
-Astromei の計算ツールを Claude Desktop、Cursor などの MCP クライアントから利用できます。九星気学・宿曜占星術・インド占星術・四柱推命・梅花易数・ルノルマンカードの 6 分野、計 14 ツールを収録しています。
+Astromei の計算ツールを Claude Desktop、Cursor などの MCP クライアントから利用できます。算命学・九星気学・宿曜占星術・インド占星術・四柱推命・梅花易数・ルノルマンカードの 7 分野、計 17 ツールを収録しています。
 
-The Astromei MCP server exposes 14 tools across six traditions. It runs locally over stdio and connects to the same Astromei API used by the website. No Astromei account or API key is required. Node.js 22 or later is required.
+The Astromei MCP server exposes 17 tools across seven traditions. It runs locally over stdio and connects to the same Astromei API used by the website. No Astromei account or API key is required. Node.js 22 or later is required.
 
 ## 接続 / Setup
 
@@ -17,14 +17,14 @@ Install the [public npm package](https://www.npmjs.com/package/@astromei/mcp) wi
       "command": "npx",
       "args": [
         "-y",
-        "@astromei/mcp@0.1.1"
+        "@astromei/mcp@0.2.0"
       ]
     }
   }
 }
 ```
 
-If npm has not made the tarball available yet, replace the package argument with the [verified GitHub release archive](https://github.com/astromei/astromei-mcp/releases/download/v0.1.0/astromei-mcp-0.1.0.tgz).
+You can also install from a tarball on the [GitHub releases page](https://github.com/astromei/astromei-mcp/releases). Sanmeigaku requires version 0.2.0 or later.
 
 すべてのツールが既定で有効です。分野を絞る場合は、`args` の末尾に `"--tools", "kyusei", "--tools", "sukuyo"` のように追加します。出力言語の既定は日本語です。各ツールの `locale` に `ja`、`en`、`zh-CN`、`zh-TW`、`ko` を指定できます。返却される `source` は Astromei の日本語ツールページです。
 
@@ -32,6 +32,7 @@ Use `--tools` more than once to select multiple groups. Each response includes a
 
 | Group | MCP tools | Astromei |
 | --- | --- | --- |
+| `sanmeigaku` | `get_sanmeigaku_chart`, `compare_sanmeigaku`, `get_sanmeigaku_glossary` | [算命学 / Sanmeigaku](https://astromei.com/ja/sanmeigaku) |
 | `kyusei` | `get_kyusei_chart`, `get_kyusei_board`, `compare_kyusei` | [九星気学 / Nine Star Ki](https://astromei.com/ja/kyusei) |
 | `sukuyo` | `get_sukuyo_chart`, `get_sukuyo_daily`, `compare_sukuyo` | [宿曜占星術 / Sukuyo](https://astromei.com/ja/workspace/sukuyo) |
 | `vedic` | `get_vedic_chart`, `get_vedic_transits` | [インド占星術 / Vedic astrology](https://astromei.com/ja/workspace/vedic) |
@@ -43,6 +44,8 @@ Use `--tools` more than once to select multiple groups. Each response includes a
 
 These are example MCP tool arguments. Dates and places in the examples are sample inputs.
 
+- 算命学だけを有効にするには、起動時に `--tools sanmeigaku` を指定します。`get_sanmeigaku_chart` に `{"birth_date":"1990-05-17","gender":"m"}` を渡すと、陰占・陽占（人体星図）・天中殺・宇宙盤・大運を取得できます。大運の順逆を求めるため `gender` を指定します。`method` の既定値は二十八元（`28gen`）で、本元のみを使う場合は `hongen` を指定します。対応範囲は 1900〜2100 年です。出生時刻は入力せず、節入りの判定には入力日の正午を使います。
+- `compare_sanmeigaku` compares two charts. Pass `birth_a`, `birth_b`, `gender_a`, and `gender_b`. `get_sanmeigaku_glossary` needs no birth data and returns Japanese entries for the major stars, minor stars and 天中殺.
 - `get_kyusei_chart` with `{"birth":"2024-02-04","on":"2026-11-28"}` returns the two alternatives around 立春 when the birth time is unspecified. For a known birth time, pass `time` as `HH:MM` in JST.
 - `compare_sukuyo` with `{"birth_a":"1990-04-17","birth_b":"1992-06-15"}` returns the relationship and distance between the two Japanese lunar mansions. Dates from 2051 use an approximate lunar calendar, marked in applicable results.
 - `get_vedic_chart` with `{"birth_time":"1990-04-17T08:26:00","latitude":35.6812,"longitude":139.7671}` returns the sidereal natal chart and the available Vimshottari periods. The default ayanamsa is Lahiri.
@@ -65,4 +68,4 @@ npm run test:live
 node src/stdio.js --tools kyusei
 ```
 
-`npm test` verifies the stdio entry point, group selection and input validation. `npm run test:live` calls all 14 tools against the public API using sample data.
+`npm test` verifies the stdio entry point, group selection and input validation. `npm run test:live` calls all 17 tools against the public API using sample data.

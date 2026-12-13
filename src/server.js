@@ -5,8 +5,12 @@ import { requestAstromei } from './api.js';
 
 const locale = z.enum(['ja', 'en', 'zh-CN', 'zh-TW', 'ko']).default('ja');
 const date = z.iso.date().refine((value) => !value.startsWith('0000'), 'Use a year after 0000.');
-const sukuyoDate = date.refine((value) => value >= '1900-01-01' && value <= '2100-12-31',
+const date1900To2100 = date.refine((value) => value >= '1900-01-01' && value <= '2100-12-31',
   'Use a date from 1900 to 2100.');
+const sanmeigakuMethod = z.enum(['28gen', 'hongen']).default('28gen')
+  .describe('Hidden-stem calculation: 28gen (二十八元, based on days since 節入り) or hongen (本元 only).');
+const sanmeigakuGender = z.enum(['m', 'f'])
+  .describe('Calculation parameter for the direction of 大運: m (male) or f (female).');
 const clock = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/);
 const birthDateTime = z.iso.datetime({ local: true }).refine(
   (value) => !value.endsWith('Z') && !value.startsWith('0000'),
@@ -45,6 +49,7 @@ const pages = {
   bazi: 'https://astromei.com/ja/workspace/shichusuimei',
   meihua: 'https://astromei.com/ja/workspace/meihua',
   lenormand: 'https://astromei.com/ja/lenormand',
+  sanmeigaku: 'https://astromei.com/ja/sanmeigaku',
 };
 export const groups = Object.keys(pages);
 
@@ -73,7 +78,7 @@ async function castMeihua(request, method, numbers, timezone) {
 }
 
 export function createServer(enabled = groups, request = requestAstromei) {
-  const server = new McpServer({ name: 'astromei-tools', version: '0.1.1' }, {
+  const server = new McpServer({ name: 'astromei-tools', version: '0.2.0' }, {
     instructions: 'Tools use the public Astromei API and send supplied dates, birth details and other arguments to api.astromei.com when needed. Confirm the user is comfortable sharing birth details before calling a tool. Interpret results within their named tradition.',
   });
 
@@ -86,7 +91,9 @@ export function createServer(enabled = groups, request = requestAstromei) {
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: idempotent, openWorldHint: true },
     }, async ({ locale, ...input }, { signal }) => {
       try {
-        const result = await run(input, (path, options = {}) => request(path, { ...options, locale, signal }));
+        const result = await run(input, (path, options = {}) => request(path, {
+          ...options, locale, signal, sanmeigakuSource: group === 'sanmeigaku' ? 'mcp' : undefined,
+        }));
         const output = { source, result };
         return { content: [{ type: 'text', text: JSON.stringify(output) }], structuredContent: output };
       } catch (error) {
@@ -107,7 +114,7 @@ export function createServer(enabled = groups, request = requestAstromei) {
     'Compare two birth dates using Nine Star Ki. Results include alternatives for solar-term boundary dates.',
     { a: date, b: date }, get('/api/kyusei/compat', ['a', 'b']));
 
-  const sukuyoBirth = { birth_date: sukuyoDate, on: sukuyoDate };
+  const sukuyoBirth = { birth_date: date1900To2100, on: date1900To2100 };
   add('sukuyo', 'get_sukuyo_chart', '宿曜占星術の本命宿',
     'Find the natal mansion in the Japanese 27-mansion system and its calendar for the given target date. Preserve the lunar conversion approximation flag.',
     sukuyoBirth, get('/api/v1/sukuyo/chart', ['birth_date', 'on']));
@@ -116,7 +123,7 @@ export function createServer(enabled = groups, request = requestAstromei) {
     sukuyoBirth, get('/api/v1/sukuyo/daily', ['birth_date', 'on']));
   add('sukuyo', 'compare_sukuyo', '宿曜占星術の相性',
     'Compare birth dates by Japanese Sukuyo mansion, directional roles and distance.',
-    { birth_a: sukuyoDate, birth_b: sukuyoDate }, get('/api/v1/sukuyo/compat', ['birth_a', 'birth_b']));
+    { birth_a: date1900To2100, birth_b: date1900To2100 }, get('/api/v1/sukuyo/compat', ['birth_a', 'birth_b']));
 
   add('vedic', 'get_vedic_chart', 'インド占星術の出生図',
     'Compute a sidereal Vedic natal chart with planetary placements, Nakshatra and Vimshottari dasha where available. Uses Astromei’s whole-sign chart settings and birthplace coordinates or city. The current dasha is evaluated today.',
@@ -174,6 +181,21 @@ export function createServer(enabled = groups, request = requestAstromei) {
       }));
       return { spread: layout.slug, name: layout.name, drawn };
     }, { idempotent: false });
+
+  add('sanmeigaku', 'get_sanmeigaku_chart', '算命学の命式・人体星図',
+    'Calculate a Japanese Sanmeigaku chart from a birth date: 陰占, 陽占, 天中殺, 宇宙盤 and 大運. Ask for the date and gender parameter if unknown. The API uses noon on the given date for solar-term boundaries and does not take a birth time. Results use Japanese terminology.',
+    { birth_date: date1900To2100, gender: sanmeigakuGender, method: sanmeigakuMethod },
+    get('/api/v1/sanmeigaku/chart', ['birth_date', 'gender', 'method']));
+  add('sanmeigaku', 'compare_sanmeigaku', '算命学の相性',
+    'Compare two birth dates in Japanese Sanmeigaku. Returns both charts, the center-star relationship, 宇宙盤 overlap and 干支 links. Ask for the dates and gender parameters if unknown. Uses the same noon convention as get_sanmeigaku_chart.',
+    {
+      birth_a: date1900To2100, birth_b: date1900To2100,
+      gender_a: sanmeigakuGender, gender_b: sanmeigakuGender, method: sanmeigakuMethod,
+    },
+    get('/api/v1/sanmeigaku/compat', ['birth_a', 'birth_b', 'gender_a', 'gender_b', 'method']));
+  add('sanmeigaku', 'get_sanmeigaku_glossary', '算命学の用語辞典',
+    'Read Japanese explanations of 十大主星, 十二大従星, 天中殺 and basic Sanmeigaku concepts.',
+    {}, get('/api/v1/sanmeigaku/glossary', []), { source: 'https://astromei.com/ja/wiki/sanmeigaku' });
 
   return server;
 }

@@ -1,7 +1,7 @@
 {
   "name": "@astromei/mcp",
-  "version": "0.1.1",
-  "description": "Astromei MCP tools for Nine Star Ki, Sukuyo, Vedic astrology, Four Pillars, Meihua I Ching and Lenormand.",
+  "version": "0.2.0",
+  "description": "Astromei MCP tools for Sanmeigaku, Nine Star Ki, Sukuyo, Vedic astrology, Four Pillars, Meihua I Ching and Lenormand.",
   "type": "module",
   "bin": {
     "astromei-tools-mcp": "src/stdio.js"
@@ -31,7 +31,9 @@
     "vedic-astrology",
     "four-pillars",
     "meihua",
-    "lenormand"
+    "lenormand",
+    "sanmeigaku",
+    "算命学"
   ],
   "homepage": "https://astromei.com/ja",
   "repository": {

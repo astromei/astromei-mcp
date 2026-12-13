@@ -1,12 +1,13 @@
 const origin = 'https://api.astromei.com';
 
-export async function requestAstromei(path, { locale, timezone, query, body, signal }) {
+export async function requestAstromei(path, { locale, timezone, query, body, signal, sanmeigakuSource }) {
   const url = new URL(path, origin);
   for (const [key, value] of Object.entries(query ?? {})) {
     if (value !== undefined) url.searchParams.set(key, String(value));
   }
 
   const headers = { Accept: 'application/json', 'X-Locale': locale };
+  if (sanmeigakuSource) headers['X-Sanmeigaku-Source'] = sanmeigakuSource;
   if (timezone !== undefined) headers['X-Timezone'] = timezone;
   if (body !== undefined) headers['Content-Type'] = 'application/json';
 
