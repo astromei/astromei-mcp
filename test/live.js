@@ -7,7 +7,7 @@ import { StdioClientTransport } from '@modelcontextprotocol/sdk/client/stdio.js'
 const birth = { birth_time: '1990-04-17T08:26:00', latitude: 35.6812, longitude: 139.7671 };
 const day = '2026-11-28';
 
-test('all 14 tools work against the production Astromei API with sample inputs', async (t) => {
+test('all 17 tools work against the production Astromei API with sample inputs', async (t) => {
   const client = new Client({ name: 'astromei-live-test', version: '1.0.0' });
   t.after(() => client.close());
   const entry = fileURLToPath(new URL('../src/stdio.js', import.meta.url));
@@ -56,6 +56,27 @@ test('all 14 tools work against the production Astromei API with sample inputs',
     call('draw_lenormand_cards').then((r) => {
       assert.equal(r.drawn.length, 3);
       assert.equal(new Set(r.drawn.map(({ card }) => card.slug)).size, 3);
+    }),
+    call('get_sanmeigaku_chart', { birth_date: '2024-02-04', gender: 'f', method: 'hongen' }).then((r) => {
+      assert.equal(r.birth_date, '2024-02-04');
+      assert.equal(r.gender, 'f');
+      assert.equal(r.method, 'hongen');
+      assert.deepEqual(Object.keys(r.insen).sort(), ['day', 'month', 'year']);
+      assert.ok(r.yosen.center_star);
+      assert.ok(r.tenchusatsu.name);
+      assert.equal(r.uchuban.points.length, 3);
+    }),
+    call('compare_sanmeigaku', {
+      birth_a: '1990-05-17', birth_b: '1992-06-15', gender_a: 'm', gender_b: 'f',
+    }).then((r) => {
+      assert.equal(r.person_a.birth_date, '1990-05-17');
+      assert.equal(r.person_b.birth_date, '1992-06-15');
+      assert.equal(r.person_a.method, '28gen');
+      assert.ok(r.center_star_compat.type);
+    }),
+    call('get_sanmeigaku_glossary').then((r) => {
+      assert.equal(r.major_stars.length, 10);
+      assert.equal(r.minor_stars.length, 12);
     }),
   ]);
 });

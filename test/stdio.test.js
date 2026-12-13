@@ -12,6 +12,7 @@ const expected = {
   bazi: ['get_four_pillars_chart'],
   meihua: ['cast_meihua_numbers', 'cast_meihua_now'],
   lenormand: ['get_lenormand_card', 'list_lenormand_spreads', 'draw_lenormand_cards'],
+  sanmeigaku: ['get_sanmeigaku_chart', 'compare_sanmeigaku', 'get_sanmeigaku_glossary'],
 };
 
 async function connect(t, ...args) {
@@ -21,16 +22,16 @@ async function connect(t, ...args) {
   return client;
 }
 
-test('stdio advertises all 14 tools by default', async (t) => {
+test('stdio advertises all 17 tools by default', async (t) => {
   const client = await connect(t);
   const { tools } = await client.listTools();
   assert.deepEqual(tools.map(({ name }) => name).sort(), Object.values(expected).flat().sort());
 });
 
 test('repeat --tools to select groups', async (t) => {
-  const client = await connect(t, '--tools', 'sukuyo', '--tools', 'bazi');
+  const client = await connect(t, '--tools', 'sukuyo', '--tools', 'sanmeigaku');
   const { tools } = await client.listTools();
-  assert.deepEqual(tools.map(({ name }) => name).sort(), [...expected.sukuyo, ...expected.bazi].sort());
+  assert.deepEqual(tools.map(({ name }) => name).sort(), [...expected.sukuyo, ...expected.sanmeigaku].sort());
 });
 
 test('reject invalid requests before calling the API', async (t) => {
@@ -43,6 +44,9 @@ test('reject invalid requests before calling the API', async (t) => {
     ['get_four_pillars_chart', { birth_time: '1990-04-17T08:26:00', gender: 'male', longitude: 140 }],
     ['cast_meihua_now', { timezone: 'Fake/Zone' }],
     ['get_lenormand_card', { slug: '../../something' }],
+    ['get_sanmeigaku_chart', { birth_date: '1899-12-31', gender: 'm' }],
+    ['get_sanmeigaku_chart', { birth_date: '1990-05-17' }],
+    ['compare_sanmeigaku', { birth_a: '1990-05-17', birth_b: '1992-02-30', gender_a: 'm', gender_b: 'f' }],
   ];
   for (const [name, args] of bad) {
     const response = await client.callTool({ name, arguments: args });
